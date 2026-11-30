@@ -1,0 +1,1 @@
+web: gunicorn --timeout 180 --bind 0.0.0.0:$PORT server:app

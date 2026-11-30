@@ -1,0 +1,9 @@
+streamlit
+google-generativeai
+pypdf
+python-dotenv
+numpy
+gTTS
+flask
+gunicorn
+

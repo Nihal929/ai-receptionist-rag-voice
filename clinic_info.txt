@@ -1,0 +1,47 @@
+City Care Clinic — Demo Knowledge Base
+(Ye ek demo clinic ki jaankari hai, sirf project demo ke liye.)
+
+Clinic ka naam: City Care Clinic
+Pata: Station Road, Vijayapura, Karnataka
+Phone: 08352-270000 (demo number)
+Email: citycareclinic@example.com (demo)
+
+Khulne ka samay:
+- Somvaar se Shanivaar: subah 9 baje se raat 9 baje tak
+- Ravivaar: subah 10 baje se dopahar 2 baje tak
+- Emergency seva: 24 ghante, har din
+
+Doctors:
+- Dr. A. Sharma — General Physician — subah 9 se dopahar 1, aur shaam 5 se raat 9
+- Dr. S. Patil — Bachon ke doctor (Paediatrician) — subah 10 se dopahar 2
+- Dr. R. Kulkarni — Daant ke doctor (Dentist) — shaam 4 se raat 8, sirf appointment se
+
+Fees:
+- General Physician consultation: 300 rupaye
+- Bachon ke doctor consultation: 400 rupaye
+- Daant ke doctor consultation: 500 rupaye
+- Pehli baar aane wale mareez ke liye registration: 100 rupaye (ek baar hi lagta hai)
+
+Appointment ke niyam:
+- Appointment phone par ya clinic mein aakar liya ja sakta hai.
+- Appointment ke samay se 15 minute pehle pahunchna zaroori hai.
+- Bina appointment ke aane wale mareezon ko number ke hisaab se dekha jata hai, intezaar zyada ho sakta hai.
+- Appointment badalna ya cancel karna ho to kam se kam 2 ghante pehle phone par bata dein.
+
+Sevayein (Services):
+- Aam bimariyon ka ilaaj aur salah
+- Bachon ka tika-karan (vaccination) — har Budhvaar aur Shanivaar
+- Khoon aur peshab ki jaanch (lab tests) — report agle din milti hai
+- Daanton ki safai, bharai (filling) aur jad se ilaaj (root canal)
+- Chhoti chot aur patti (dressing) ki seva har samay uplabdh hai
+
+Lab test ki keemat:
+- Khoon ki aam jaanch (CBC): 250 rupaye
+- Sugar test (khali pet): 120 rupaye
+- Thyroid test: 450 rupaye
+
+Niyam aur jaankari:
+- Clinic mein dhumrapaan (smoking) sakht mana hai.
+- Mareez ke saath ek hi vyakti andar ja sakta hai.
+- Purani reports aur pehle ki dawaaiyon ki parchi saath layein, isse ilaaj mein madad milti hai.
+- Payment nakad (cash), UPI aur card — teeno se ho sakta hai.

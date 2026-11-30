@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Receptionist — City Care Clinic</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FAFAF8; --ink: #1F1E1C; --muted: #8A8782; --line: #E6E3DD;
+    --bubble: #F0EEE9; --mint: #34A270; --mint-soft: #B0E5D2;
+  }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(250,250,248,0.88); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-in {
+    max-width: 760px; margin: 0 auto; padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 32px; height: 32px; border-radius: 50%; font-size: 16px;
+    background: radial-gradient(circle at 35% 35%, var(--mint-soft), #5EE7AF 60%, var(--mint));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand b { font-size: 15.5px; font-weight: 650; }
+  .brand span { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); display: inline-block; }
+
+  /* ---------- Column ---------- */
+  .col { max-width: 740px; margin: 0 auto; padding: 0 16px 170px 16px; }
+
+  /* ---------- Welcome ---------- */
+  .welcome { text-align: center; margin-top: 9vh; }
+  .orb {
+    width: 66px; height: 66px; margin: 0 auto; border-radius: 50%; font-size: 30px;
+    background: radial-gradient(circle at 35% 35%, var(--mint-soft), #5EE7AF 60%, var(--mint));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 12px rgba(176,229,210,0.30), 0 10px 34px rgba(94,231,175,0.35);
+  }
+  .welcome h1 { font-size: 27px; font-weight: 650; margin-top: 22px; letter-spacing: -0.01em; }
+  .welcome h1 .mint { color: var(--mint); }
+  .welcome p { color: var(--muted); font-size: 15px; margin-top: 9px; line-height: 1.55; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 22px; }
+  .chip {
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 14px; font-size: 13.5px; cursor: pointer; color: var(--ink);
+    transition: box-shadow .15s, transform .15s;
+  }
+  .chip:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.08); transform: translateY(-1px); }
+
+  /* ---------- Messages ---------- */
+  .msg-user { display: flex; justify-content: flex-end; margin: 20px 0 4px 0; }
+  .bubble {
+    background: var(--bubble); border-radius: 18px; padding: 10px 15px;
+    max-width: 82%; line-height: 1.55; font-size: 15px; white-space: pre-wrap;
+  }
+  .msg-ai { display: flex; gap: 10px; margin: 14px 0 4px 0; }
+  .avatar {
+    width: 26px; height: 26px; border-radius: 50%; flex: none; font-size: 13px;
+    background: radial-gradient(circle at 35% 35%, var(--mint-soft), #5EE7AF 60%, var(--mint));
+    display: flex; align-items: center; justify-content: center; margin-top: 2px;
+  }
+  .ai-text { line-height: 1.65; font-size: 15px; padding-top: 3px; }
+  .typing { color: var(--muted); font-size: 14px; padding-top: 6px; }
+  .typing i { animation: blink 1.2s infinite; font-style: normal; }
+  .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  .err { color: #B3261E; }
+
+  /* ---------- Composer ---------- */
+  .composer-wrap { position: fixed; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, var(--bg) 30%); }
+  .composer-in { max-width: 740px; margin: 0 auto; padding: 14px 16px 10px 16px; }
+  .composer {
+    display: flex; align-items: flex-end; gap: 8px; background: #fff;
+    border: 1px solid var(--line); border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(31,30,28,0.09); padding: 8px 8px 8px 18px;
+  }
+  .composer textarea {
+    flex: 1; border: none; outline: none; resize: none; background: transparent;
+    font: inherit; font-size: 15px; color: var(--ink); max-height: 140px; padding: 8px 0; line-height: 1.45;
+  }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line);
+    background: #fff; cursor: pointer; font-size: 16px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:hover { background: var(--bubble); }
+  .send-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: none; flex: none;
+    background: var(--ink); color: #fff; font-size: 17px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .send-btn:disabled { opacity: .35; cursor: default; }
+  .recording { background: #FDECEA !important; border-color: #F3B8B3 !important; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  .note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 9px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo">🏥</div>
+      <div><b>AI Receptionist</b><span>City Care Clinic • Voice + RAG Assistant</span></div>
+    </div>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">…</span></div>
+  </div>
+</div>
+
+<div class="col" id="col">
+  <div class="welcome" id="welcome">
+    <div class="orb">🏥</div>
+    <h1>Hey, I'm <span class="mint">Receptionist</span>.<br>How can I help you today?</h1>
+    <p>City Care Clinic ka AI front-desk — timings, fees, doctors ya appointment,<br>kuch bhi puchho… ya mic dabakar bolo.</p>
+    <div class="chips">
+      <button class="chip" onclick="askChip(this)">🏥 Clinic kab khulta hai?</button>
+      <button class="chip" onclick="askChip(this)">💰 Doctor ki fees kitni hai?</button>
+      <button class="chip" onclick="askChip(this)">🧪 Lab test ki price kya hai?</button>
+      <button class="chip" onclick="askChip(this)">📅 Sunday ko clinic khulta hai?</button>
+    </div>
+  </div>
+  <div id="thread"></div>
+</div>
+
+<div class="composer-wrap">
+  <div class="composer-in">
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="Sawal likho — jaise: Clinic kab khulta hai?"></textarea>
+      <button class="icon-btn" id="attachBtn" title="File jodo (PDF/TXT)">📎</button>
+      <input type="file" id="fileInput" accept=".pdf,.txt" style="display:none">
+      <button class="icon-btn" id="micBtn" title="Bolkar puchho">🎤</button>
+      <button class="send-btn" id="sendBtn" title="Bhejo">↑</button>
+    </div>
+    <div class="note">AI Receptionist • Built by <b>Nihal NK</b> • Jawab galat ho to clinic se confirm karein</div>
+  </div>
+</div>
+
+<script>
+  const thread = document.getElementById('thread');
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('sendBtn');
+  const micBtn = document.getElementById('micBtn');
+  const welcome = document.getElementById('welcome');
+  let history = [];       // completed turns: {role, content}
+  let busy = false;
+
+  fetch('/api/status').then(r => r.json()).then(d => {
+    document.getElementById('statusText').textContent =
+      d.rag_chunks > 0 ? 'RAG active • ' + d.rag_chunks + ' chunks' : 'RAG off';
+  }).catch(() => { document.getElementById('statusText').textContent = 'offline'; });
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function fmt(s) {  // halka markdown: **bold** + nayi line
+    return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  }
+  function scrollDown() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
+
+  function addUser(text) {
+    welcome.style.display = 'none';
+    const d = document.createElement('div');
+    d.className = 'msg-user';
+    d.innerHTML = '<div class="bubble"></div>';
+    d.querySelector('.bubble').textContent = text;
+    thread.appendChild(d); scrollDown();
+  }
+  function addAI(html) {
+    const d = document.createElement('div');
+    d.className = 'msg-ai';
+    d.innerHTML = '<div class="avatar">🏥</div><div class="ai-text">' + html + '</div>';
+    thread.appendChild(d); scrollDown();
+    return d.querySelector('.ai-text');
+  }
+  function addTyping() { return addAI('<span class="typing">Soch raha hai <i>•</i><i>•</i><i>•</i></span>'); }
+
+  async function sendText(text) {
+    if (busy || !text.trim()) return;
+    busy = true; sendBtn.disabled = true;
+    addUser(text);
+    const slot = addTyping();
+    try {
+      const r = await fetch('/api/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, history: history })
+      });
+      const d = await r.json();
+      if (d.answer) {
+        slot.innerHTML = fmt(d.answer);
+        history.push({ role: 'user', content: text });
+        history.push({ role: 'assistant', content: d.answer });
+      } else {
+        slot.innerHTML = '<span class="err">⚠️ ' + esc(d.error || 'Kuch gadbad ho gayi.') + '</span>';
+      }
+    } catch (e) {
+      slot.innerHTML = '<span class="err">⚠️ Server se sampark nahi ho paya.</span>';
+    }
+    busy = false; sendBtn.disabled = false; input.focus(); scrollDown();
+  }
+
+  /* ---------- File upload: PDF/TXT -> Knowledge Base ---------- */
+  const attachBtn = document.getElementById('attachBtn');
+  const fileInput = document.getElementById('fileInput');
+  attachBtn.onclick = () => fileInput.click();
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0];
+    fileInput.value = '';
+    if (!file || busy) return;
+    busy = true; sendBtn.disabled = true;
+    const slot = addAI('📎 <b>' + esc(file.name) + '</b> jud rahi hai…');
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const r = await fetch('/api/upload', { method: 'POST', body: fd });
+      const d = await r.json();
+      if (d.ok) {
+        slot.innerHTML = '📎 <b>' + esc(d.filename) + '</b> jud gayi — ' + d.added_chunks +
+          ' naye chunks Knowledge Base mein hain (kul ' + d.total_chunks + '). Ab is file par sawal puchh sakte ho.';
+        document.getElementById('statusText').textContent = 'RAG active • ' + d.total_chunks + ' chunks';
+      } else {
+        slot.innerHTML = '<span class="err">⚠️ ' + esc(d.error || 'File jud nahi payi.') + '</span>';
+      }
+    } catch (e) {
+      slot.innerHTML = '<span class="err">⚠️ Server se sampark nahi ho paya.</span>';
+    }
+    busy = false; sendBtn.disabled = false; scrollDown();
+  });
+
+  function askChip(btn) {
+    const q = btn.textContent.replace(/^[^\w]+/, '').trim();
+    sendText(q);
+  }
+
+  sendBtn.onclick = () => { const t = input.value; input.value = ''; input.style.height = 'auto'; sendText(t); };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendBtn.onclick(); }
+  });
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+  });
+
+  /* ---------- Voice: browser se WAV recording -> /api/voice ---------- */
+  let audioCtx, stream, source, processor, pcmChunks = [], recording = false;
+
+  async function startRec() {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    source = audioCtx.createMediaStreamSource(stream);
+    processor = audioCtx.createScriptProcessor(4096, 1, 1);
+    pcmChunks = [];
+    processor.onaudioprocess = (e) => { pcmChunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+    source.connect(processor); processor.connect(audioCtx.destination);
+    recording = true; micBtn.classList.add('recording'); micBtn.textContent = '⏹';
+  }
+  function encodeWAV(samples, rate) {
+    const buf = new ArrayBuffer(44 + samples.length * 2);
+    const v = new DataView(buf);
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); ws(8, 'WAVE');
+    ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    ws(36, 'data'); v.setUint32(40, samples.length * 2, true);
+    let o = 44;
+    for (let i = 0; i < samples.length; i++, o += 2) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    return new Blob([v], { type: 'audio/wav' });
+  }
+  async function stopRec() {
+    processor.disconnect(); source.disconnect();
+    stream.getTracks().forEach(t => t.stop());
+    const rate = audioCtx.sampleRate; audioCtx.close();
+    recording = false; micBtn.classList.remove('recording'); micBtn.textContent = '🎤';
+    let len = 0; pcmChunks.forEach(c => len += c.length);
+    const pcm = new Float32Array(len); let off = 0;
+    pcmChunks.forEach(c => { pcm.set(c, off); off += c.length; });
+    return encodeWAV(pcm, rate);
+  }
+
+  micBtn.onclick = async () => {
+    if (busy) return;
+    if (!recording) {
+      try { await startRec(); } catch (e) { addAI('<span class="err">⚠️ Mic ki permission nahi mili.</span>'); }
+      return;
+    }
+    const wav = await stopRec();
+    busy = true; sendBtn.disabled = true;
+    const slot = addTyping();
+    try {
+      const fd = new FormData();
+      fd.append('audio', wav, 'voice.wav');
+      const r = await fetch('/api/voice', { method: 'POST', body: fd });
+      const d = await r.json();
+      if (d.heard) {
+        slot.parentElement.remove();
+        addUser(d.heard);
+        addAI(fmt(d.answer));
+        history.push({ role: 'user', content: d.heard });
+        history.push({ role: 'assistant', content: d.answer });
+        if (d.audio) { new Audio('data:audio/mp3;base64,' + d.audio).play(); }
+      } else {
+        slot.innerHTML = '<span class="err">⚠️ ' + esc(d.error || 'Awaaz samajh nahi aayi.') + '</span>';
+      }
+    } catch (e) {
+      slot.innerHTML = '<span class="err">⚠️ Server se sampark nahi ho paya.</span>';
+    }
+    busy = false; sendBtn.disabled = false; scrollDown();
+  };
+</script>
+</body>
+</html>
+
+
