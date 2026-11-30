@@ -26,7 +26,7 @@ from pypdf import PdfReader
 from gtts import gTTS
 
 load_dotenv()
-CHAT_MODEL = "gemini-3.8-flash"
+CHAT_MODEL = os.getenv("CHAT_MODEL", "gemini-3.5-flash-lite")
 EMBED_MODEL = "models/gemini-embedding-001"
 
 BASE_SYSTEM_PROMPT = (
@@ -235,6 +235,7 @@ else:
 if __name__ == "__main__":
     print("AI Receptionist chal raha hai -> http://127.0.0.1:5000")
     app.run(host="127.0.0.1", port=5000, debug=False)
+
 
 
 
